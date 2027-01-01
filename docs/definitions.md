@@ -128,7 +128,7 @@ A contributor can change only what they entered themselves.
 
 **Quick definition:** A remark by one user about something in a DAVE file, which leaves the original unchanged.
 
-Only the person who entered something can change it. Everyone else comments, or adds a belief of their own.
+Only the person who entered something can change it. Everyone else comments, or adds entries of their own, such as a belief or an influence.
 
 *Example: the accountant comments that the foundation decision should wait for a survey.*
 

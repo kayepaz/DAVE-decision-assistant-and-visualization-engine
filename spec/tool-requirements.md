@@ -38,7 +38,8 @@ The key terms are the level-2 headings in [definitions.md](../docs/definitions.m
 - Before any change, a tool MUST know which user is making it. How people sign in is up to the tool.
 - When creating a file, a tool MUST ask the creator to choose each `agents_can_*` rule, and MUST explain it in plain language.
 - It MUST be possible to see who entered any item, who holds a belief, and whether each is a human or an AI agent.
-- A tool MUST let users comment on other people's content, and MUST NOT let them edit it.
+- A tool MUST let users comment on other people's content and attach their own entries to other people's decisions. It MUST NOT let them edit what someone else entered.
+- It MUST show who attached each entry, and SHOULD tell a decision's author when someone attaches something to it.
 - A tool MUST NOT let an AI agent act under a human's user id.
 - Tools MUST tell users that roles are rules for tools, and do not stop someone from opening or editing the file directly.
 

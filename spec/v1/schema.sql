@@ -225,8 +225,8 @@ CREATE TABLE influence (
   updated_at         TEXT NOT NULL,
   CHECK ((belief_id IS NULL) <> (source_decision_id IS NULL)),
   CHECK (source_decision_id IS NULL OR source_decision_id <> decision_id),
-  UNIQUE (decision_id, belief_id),
-  UNIQUE (decision_id, source_decision_id)
+  UNIQUE (decision_id, belief_id, created_by),
+  UNIQUE (decision_id, source_decision_id, created_by)
 ) STRICT;
 
 CREATE TABLE compromise (

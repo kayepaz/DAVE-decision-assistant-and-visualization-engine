@@ -42,8 +42,9 @@ Agents who are contributors can always hold beliefs, comment and add open decisi
 
 - A user with the contributor or owner role can add their own situations, statements, decisions, holders and comments.
 - They can also add their own beliefs, validations and conflicts about anyone's statement. These are separate records, and they leave the statement as it was.
-- Only the user who entered a decision can add or change its options, influences, compromises and smaller decisions. An influence on your own decision can refer to anyone's belief or decision.
-- A statement MUST NOT be edited once another user has a belief in it or has validated it, because that would change what they agreed to. Add a new statement instead.
+- They can also attach their own options, influences, compromises and smaller decisions to anyone's decision. Each belongs to the user who added it. An influence can refer to anyone's belief or decision.
+- Attaching something does not change the decision. Only its author can change its wording, status, chosen option, rationale or parent. The author cannot edit or delete what others attached, but can comment on it.
+- A statement MUST NOT be edited once another user has a belief in it or has validated it, because that would change what they agreed to. Add a new statement instead. In the same way, an option MUST NOT be edited once another user's decision has chosen it.
 - A row MUST NOT be deleted while another user's row or comment refers to it. Withdraw the belief or abandon the decision instead.
 - Agent rules apply on top of these rules.
 
@@ -61,7 +62,7 @@ A `comment` can be about any content row, or another comment. `subject_table` an
 If a decision's author cannot change it, another user can enter a new decision that replaces it. The original stays exactly as it was.
 
 - `replaces_id` can refer to your own decision, one whose author is `inactive`, or one whose author is an agent that is not allowed to decide. To question anyone else's decision, comment on it.
-- A replacement can have the same `parent_id` as the decision it replaces, even if someone else entered that parent.
+- A replacement normally has the same `parent_id` as the decision it replaces.
 - Once the replacement is `decided`, the original is **replaced**. Tools MUST show this on both, and keep the original visible.
 - Until then, or if the replacement is abandoned, the original stands.
 - Following `replaces_id` MUST NOT lead back to the starting decision.
@@ -173,17 +174,4 @@ WHERE h.kind <> 'discipline';
 -- Beliefs recorded for another user.
 SELECT b.id FROM belief b JOIN holder h ON h.id = b.holder_id
 WHERE h.kind = 'user' AND h.user_id <> b.created_by;
-
--- Parts of a decision entered by someone other than its author.
-SELECT x.id FROM decision d JOIN (
-  SELECT id, decision_id, created_by FROM decision_option
-  UNION ALL SELECT id, decision_id, created_by FROM influence
-  UNION ALL SELECT id, decision_id, created_by FROM compromise
-) x ON x.decision_id = d.id
-WHERE x.created_by <> d.created_by;
-
--- Smaller decisions entered by someone else, other than replacements.
-SELECT c.id FROM decision c JOIN decision p ON p.id = c.parent_id
-LEFT JOIN decision r ON r.id = c.replaces_id
-WHERE c.created_by <> p.created_by AND r.parent_id IS NOT c.parent_id;
 ```
