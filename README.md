@@ -59,6 +59,7 @@ This is the DAVE specification: the shared rules for building tools that read an
 | --- | --- |
 | [Definitions](docs/definitions.md) | What every key term means |
 | [Specification index](spec/README.md) | Where tool builders and AI agents should start |
+| [Permissions](PERMISSIONS.md) | Commercial use, credit and the DAVE name |
 | [Governance](GOVERNANCE.md) | Who decides, and how to propose a change |
 | [Changelog](CHANGELOG.md) | What changed in each version |
 
@@ -68,6 +69,6 @@ This is the DAVE specification: the shared rules for building tools that read an
 
 Copyright © 2027 Kaye Pasenau ([@kayepaz](https://github.com/kayepaz)).
 
-You may use, share and adapt this specification for non-commercial purposes, with credit, under the [Creative Commons Attribution-NonCommercial 4.0 International license](LICENSE) (CC BY-NC 4.0). Commercial use needs permission: [open an issue](../../issues) to ask.
+You may use, share and adapt this specification for non-commercial purposes, with credit, under the [Creative Commons Attribution-NonCommercial 4.0 International license](LICENSE) (CC BY-NC 4.0). Some commercial uses are also allowed, including selling an app that opens DAVE files if it credits the project. Others need permission. A changed version needs its own name. [Permissions and the DAVE name](PERMISSIONS.md) has the details.
 
 The decisions you record in a DAVE file are yours. This license makes no claim on them.

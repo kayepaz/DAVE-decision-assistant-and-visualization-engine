@@ -10,7 +10,7 @@ Kaye Pasenau ([@kayepaz](https://github.com/kayepaz)) is DAVE's Benevolent Dicta
 
 ## Commercial use
 
-The [license](LICENSE) covers non-commercial use. For commercial use, open an issue saying who you are and what you want to do. Permission counts only when Kaye Pasenau gives it in writing.
+[Permissions and the DAVE name](PERMISSIONS.md) says which commercial uses are already allowed and how to ask about others.
 
 ## Contributions
 
