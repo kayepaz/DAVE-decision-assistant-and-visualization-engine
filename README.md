@@ -66,7 +66,7 @@ This is the DAVE specification: the shared rules for building tools that read an
 
 ## License
 
-Copyright © 2027 Kaye ([@kayepaz](https://github.com/kayepaz)).
+Copyright © 2027 Kaye Pasenau ([@kayepaz](https://github.com/kayepaz)).
 
 You may use, share and adapt this specification for non-commercial purposes, with credit, under the [Creative Commons Attribution-NonCommercial 4.0 International license](LICENSE) (CC BY-NC 4.0). Commercial use needs permission: [open an issue](../../issues) to ask.
 

@@ -4,8 +4,6 @@ These are the official meanings of DAVE's key terms. Tools, documents and discus
 
 Each entry starts with a **quick definition**, which is the text a tool shows in its help bubble. The details follow. The heading links are stable, so a tool can link straight to a term.
 
-Terms marked *proposed* were added while drafting the specification, and Kaye has not confirmed them yet.
-
 ## Situation
 
 **Quick definition:** The boundaries that contain the scope of the decision in question.
@@ -48,8 +46,6 @@ Changing the point of view changes which beliefs are shown. It never changes the
 
 ## Statement
 
-*Proposed.*
-
 **Quick definition:** A claim that can be believed, doubted or checked.
 
 A statement is the claim alone, without anyone's confidence in it. Keeping it separate lets several people hold beliefs about the same claim, and lets it be validated once for all of them.
@@ -57,8 +53,6 @@ A statement is the claim alone, without anyone's confidence in it. Keeping it se
 *Example: "The old foundations are sound."*
 
 ## Fact
-
-*Proposed.*
 
 **Quick definition:** A belief whose statement has been validated and confirmed.
 
@@ -68,8 +62,6 @@ A fact can stop being one. If a later validation refutes the statement, every de
 
 ## Influence
 
-*Proposed.*
-
 **Quick definition:** A belief or another decision that affected a decision.
 
 Each influence says how it affected the decision, and whether it was key. An influence is key if the decision might have gone another way without it.
@@ -77,8 +69,6 @@ Each influence says how it affected the decision, and whether it was key. An inf
 *Example: the belief that the foundations are sound was a key influence on reusing them.*
 
 ## Validation
-
-*Proposed.*
 
 **Quick definition:** A check of whether a statement is true, with its method, evidence and outcome.
 
@@ -88,23 +78,17 @@ The outcome is confirmed, refuted or inconclusive. Some statements cannot be val
 
 ## Compromise
 
-*Proposed.*
-
 **Quick definition:** Something given up to reach a decision, and the reason it was given up.
 
 *Example: the town accepted more maintenance in return for a lower building cost.*
 
 ## Discipline
 
-*Proposed.*
-
 **Quick definition:** A field of expertise that can hold beliefs about a situation.
 
 *Example: structural engineering, accounting or ecology.*
 
 ## Review flag
-
-*Proposed.*
 
 **Quick definition:** A notice that something a decision relied on has changed, so the decision may need another look.
 
