@@ -9,9 +9,20 @@ Read in this order:
 3. [Tool requirements](tool-requirements.md): behaviour required of any DAVE tool.
 4. Format versions:
 
-| Format version | Status | Specification | Schema | Example data |
-| --- | --- | --- | --- | --- |
-| 1 | Draft | [file-format.md](v1/file-format.md) | [schema.sql](v1/schema.sql) | [example.sql](v1/example.sql) |
+| Format version | Status | Specification | Users | Ledger | Schema | Example data |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Draft | [file-format.md](v1/file-format.md) | [users.md](v1/users.md) | [ledger.md](v1/ledger.md) | [schema.sql](v1/schema.sql) | [example.sql](v1/example.sql) |
+
+## Building a tool
+
+- This repository is the whole specification. Do not rely on rules or definitions from anywhere else.
+- Record the commit of this repository that your tool was built from. Version 1 is a draft, so its schema can change while `user_version` stays 1. Files made from different commits may not be compatible.
+- Create files by running `schema.sql` unchanged. Embed the quick definitions from [definitions.md](../docs/definitions.md) word for word.
+- Use `example.sql` as a test. Your ledger code is correct if it reports the result and checkpoint given at the top of that file, and can reproduce its hashes.
+- If the specification is unclear, contradictory or missing something, [open an issue](../../../issues) here. Do not invent a rule that affects what is stored in the file.
+- Read [Permissions and the DAVE name](../PERMISSIONS.md) for credit and naming.
+
+Not defined yet: proving that a user id belongs to a real person. How people sign in, how invitations are sent, how several people work at once and how the interface looks are for each tool to decide, within the [tool requirements](tool-requirements.md).
 
 ## Conventions
 

@@ -40,6 +40,8 @@ A belief is an assumption because of how it is used. If no decision relies on it
 
 **Quick definition:** The situation seen through one person's or discipline's beliefs.
 
+An AI agent that is a user can hold beliefs, so it has a point of view too.
+
 Changing the point of view changes which beliefs are shown. It never changes the recorded decisions.
 
 *Example: from the accountant's point of view, the bridge is mainly a question of maintenance cost.*
@@ -92,6 +94,68 @@ The outcome is confirmed, refuted or inconclusive. Some statements cannot be val
 
 **Quick definition:** A notice that something a decision relied on has changed, so the decision may need another look.
 
-A flag never changes a decision. A person reviews it, then records whether the decision still holds.
+A flag never changes a decision. A user reviews it, then records whether the decision still holds.
 
 *Example: the bridge decision is flagged because the foundation decision below it was flagged.*
+
+## User
+
+**Quick definition:** A person or AI agent who takes part in a DAVE file and is credited for what they add.
+
+Each user has a permanent id in the file. A user who has contributed can become inactive but is never removed, so their work stays attributed. A user who has not contributed can be removed. They can ask for their name to be replaced with a pseudonym.
+
+Someone who is not a user can still hold a belief. A user records it for them, and DAVE keeps both who believes it and who entered it.
+
+*Example: the engineer who adds their belief about the foundations.*
+
+## Owner
+
+**Quick definition:** The one user who is responsible for a DAVE file and invites others to it.
+
+A file always has exactly one owner. Ownership can be handed to another user, who must accept it. Owning the file does not allow someone to change other people's work.
+
+*Example: the town's project manager hands the file to their replacement.*
+
+## Contributor
+
+**Quick definition:** A user who can add to a DAVE file and comment on other people's work.
+
+A contributor can change only what they entered themselves.
+
+*Example: an accountant who adds a belief about building costs.*
+
+## Comment
+
+**Quick definition:** A remark by one user about something in a DAVE file, which leaves the original unchanged.
+
+Only the person who entered something can change it. Everyone else comments, or adds entries of their own, such as a belief or an influence.
+
+*Example: the accountant comments that the foundation decision should wait for a survey.*
+
+## Viewer
+
+**Quick definition:** A user who can look at a DAVE file but does not change its contents.
+
+*Example: a council member who follows the decision.*
+
+## AI agent
+
+**Quick definition:** A user that is software acting with some independence, with a human who is responsible for it.
+
+The file records which model the agent uses. Each file has its own rules for whether agents can own it, make final decisions or resolve review flags.
+
+*Example: a research agent that looks up timber prices and records what it believes.*
+
+## Ledger
+
+**Quick definition:** The record of every change to a DAVE file, which can reveal tampering.
+
+Each entry says who changed what, and when. Entries are linked, so a change made outside the ledger shows up. A determined person can rebuild an unsigned ledger, so signatures and checkpoints give stronger protection.
+
+*Example: the ledger shows that the agent added its belief on 1 January.*
+
+## Checkpoint
+
+**Quick definition:** A short code that records the state of a DAVE file, kept somewhere else so the file can be checked against it later.
+
+*Example: the owner emails everyone a checkpoint after each meeting.*
