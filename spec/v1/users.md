@@ -16,9 +16,11 @@ These are rules for tools. A DAVE file is not encrypted, so they cannot stop som
 
 | Role | Can do |
 | --- | --- |
-| `owner` | Everything a contributor can, plus manage users, set the agent rules and hand over ownership |
-| `contributor` | Add content, and change what the next section allows |
+| `owner` | Everything a contributor can, plus manage users, change the file's title, set the agent rules and hand over ownership |
+| `contributor` | Add content, change their own content, comment on anyone's, and clear review flags |
 | `viewer` | Look at the file, and manage their own profile, keys and identity links |
+
+Being the owner gives no right to change other people's content.
 
 Only `active` users can make changes, with two exceptions: an `invited` user can accept, and an `inactive` user can ask for their name to be removed.
 
@@ -29,34 +31,49 @@ The creator chooses these in `dave_file`. The current owner can change them late
 | Setting | When it is 1, agents can |
 | --- | --- |
 | `agents_can_own` | Create a file, or accept ownership of one |
-| `agents_can_decide` | Set a decision to `decided`, or change its chosen option |
+| `agents_can_decide` | Set their own decision to `decided`, or change its chosen option |
 | `agents_can_resolve_flags` | Resolve a review flag |
 
-Agents who are contributors can always propose options and hold beliefs. An agent that is the owner MUST NOT change the agent rules. `agents_can_own` MUST NOT be set to 0 while an agent is the owner.
+Agents who are contributors can always hold beliefs, comment and add open decisions. An agent that is the owner MUST NOT change the agent rules. `agents_can_own` MUST NOT be set to 0 while an agent is the owner.
 
 ## Who can change what
 
-| Content | Who can change it |
-| --- | --- |
-| A belief whose holder is a user | That user only |
-| A belief whose holder is not a user | The user who entered it (`created_by`) only |
-| A statement | The user who entered it, and only while every belief in it is theirs to change; otherwise add a new statement |
-| A decision | The user who entered it, or the owner |
-| A review flag | The user who entered the flagged decision, or the owner |
-| Any other content row | The user who entered it, or the owner |
+**Only the user who entered a row can change or delete it.** That is the user in `created_by`. Nobody else can, not even the owner. Everyone else can comment on it.
 
-- Anyone with the contributor or owner role can add rows, including options, influences and compromises on someone else's decision.
-- To disagree with a belief, add your own. Not even the owner can edit someone else's belief.
-- Agent rules apply on top of this table.
+- A user with the contributor or owner role can add their own situations, statements, decisions, holders and comments.
+- They can also add their own beliefs, validations and conflicts about anyone's statement. These are separate records, and they leave the statement as it was.
+- Only the user who entered a decision can add or change its options, influences, compromises and smaller decisions. An influence on your own decision can refer to anyone's belief or decision.
+- A statement MUST NOT be edited once another user has a belief in it or has validated it, because that would change what they agreed to. Add a new statement instead.
+- A row MUST NOT be deleted while another user's row or comment refers to it. Withdraw the belief or abandon the decision instead.
+- Agent rules apply on top of these rules.
+
+Two kinds of row have no single author:
+
+- **Review flags.** Any active contributor or the owner can clear a flag, unless they are an agent and `agents_can_resolve_flags` is 0. `resolved_by` and `resolved_at` always record who cleared it and when. Clearing a flag gives no right to change the decision. A cleared flag MUST NOT be changed again.
+- **User records.** See [Joining and leaving](#joining-and-leaving) and [Changing a name](#changing-a-name).
+
+### Comments
+
+A `comment` can be about any content row, or another comment. `subject_table` and `subject_id` MUST refer to a row that exists. A comment is its author's own work, so only they can edit it. Adding one is not a triggering change.
+
+### Replacing a decision
+
+If a decision's author cannot change it, another user can enter a new decision that replaces it. The original stays exactly as it was.
+
+- `replaces_id` can refer to your own decision, one whose author is `inactive`, or one whose author is an agent that is not allowed to decide. To question anyone else's decision, comment on it.
+- A replacement can have the same `parent_id` as the decision it replaces, even if someone else entered that parent.
+- Once the replacement is `decided`, the original is **replaced**. Tools MUST show this on both, and keep the original visible.
+- Until then, or if the replacement is abandoned, the original stands.
+- Following `replaces_id` MUST NOT lead back to the starting decision.
 
 ## Recording beliefs for others
 
 `belief.holder_id` is who believes the statement. `belief.created_by` is who entered it.
 
-- To record your own belief, use a `holder` of kind `user`.
+- To record your own belief, use a `holder` of kind `user`. Each user enters their own holder row.
 - To record the belief of someone who is not a user, use a `holder` of kind `person`. For a discipline, use `discipline`.
-- A tool MUST NOT let one user record a belief held by another user.
-- If a `person` later becomes a user, the owner can change that holder to kind `user`, with that user's agreement. The user then controls those beliefs.
+- A user MUST NOT record a belief held by another user.
+- If a `person` later becomes a user, they add their own beliefs. What others recorded for them stays as it was, and they can comment on it.
 
 ## Joining and leaving
 
@@ -64,7 +81,8 @@ Agents who are contributors can always propose options and hold beliefs. An agen
 | --- | --- | --- | --- |
 | Invite | Owner | Add a user with status `invited` | `user_invited` |
 | Accept | Invited user | Status becomes `active` | `user_accepted` |
-| Decline or cancel | Owner, for either side | Delete the user, or return them to `inactive` if they have ledger entries | `user_removed` or `user_left` |
+| Decline | Invited user | Delete the user, or return them to `inactive` if they have contributed | `user_removed` or `user_left` |
+| Remove | Owner, or the user | Delete the user, if they have not contributed | `user_removed` |
 | Leave | The user, or the owner | Status becomes `inactive` | `user_left` |
 | Return | Owner | Status becomes `invited` | `user_invited` |
 | Change role | Owner | `role` changes | `role_changed` |
@@ -72,7 +90,9 @@ Agents who are contributors can always propose options and hold beliefs. An agen
 | Change the agent rules | Owner | `dave_file` changes | `agent_rules_changed` |
 
 - How an invitation reaches someone is up to the tool.
-- Only a user with no ledger entries of their own can be deleted. Accepting an invitation creates one, so from then on a user can only become inactive. Before deleting a user, delete their identity links and disciplines.
+- A user has **contributed** if they have a ledger entry for any table except `dave_user`, `user_past_name`, `identity_link`, `user_key` and `user_discipline`. Accepting an invitation or editing a profile is not a contribution.
+- A user who has contributed MUST NOT be deleted. They can only become inactive.
+- To remove a user who has not contributed, delete their rows in those tables, in one transaction. The ledger keeps the removed user's id, who removed them and when, but not their name. Never use the id again.
 - The owner cannot leave without handing over first.
 
 ## Handing over ownership
@@ -94,7 +114,7 @@ If the owner dies or cannot be reached, nobody can take over the file. Start a *
    4. Make the person starting the file its active `owner`, adding them as a user if they are not one. Agents can do this only if `agents_can_own` is 1.
    5. Make every other user `inactive`, except the responsible human of an owner that is an agent. The new owner can invite them again, and they keep their ids.
 
-All of these ledger entries belong to the new owner. Existing content keeps its ids and `created_by`, so everyone keeps credit for their work. The ledger continues from the original, so the earlier history and signatures can still be verified.
+These steps change no content. All of these ledger entries belong to the new owner. Existing content keeps its ids and `created_by`, so everyone keeps credit for their work. The ledger continues from the original, so the earlier history and signatures can still be verified.
 
 Anyone who has a file can do this. Tools MUST show that a successor is a different file and who started it.
 
@@ -108,20 +128,26 @@ The id of a user in the file is certain. Which real person it belongs to is not.
 - A link recorded in the file is only a claim. A tool that relies on one MUST check it with the provider.
 - Passwords, password hashes, one-time codes, access tokens and private keys MUST NOT be stored in the file.
 
+## Changing a name
+
+A user can change their own `display_name`. In the same transaction, add the old name to `user_past_name`. Event: `name_changed`. Tools MUST let users see past names and when each was replaced.
+
 ## Removing a name
 
-Any user can ask for their name to be removed, including after they leave. The user or the owner does this in one transaction:
+Any user can ask for their name to be removed, including after they leave. This is different from changing it: the old names are erased. The user or the owner does this in one transaction:
 
-1. Set `display_name` to an unused pseudonym such as `Former user 3`, `is_pseudonym` to 1 and `email` to NULL.
-2. Delete the user's `identity_link` rows.
+1. Set `display_name` to an unused pseudonym such as `Former user 3`, `is_pseudonym` to 1 and `email` to NULL. Do not add the old name to `user_past_name`.
+2. Delete the user's `user_past_name` and `identity_link` rows.
 3. Offer to delete their `user_discipline` rows, which might identify them.
-4. Delete `carryover` rows for this user and their identity links.
-5. Search all other text for the old name and email, show the matches, and offer to replace them. This is **redaction**: it can change any text, including append-only tables and rows other users entered, but only to remove the name. Event: `redacted`. A redaction is not a triggering change.
+4. Delete `carryover` rows for this user and for the rows deleted above.
 
-The ledger event for the other steps is `user_pseudonymized`. Set `PRAGMA secure_delete = ON` before the transaction and run `VACUUM` after it, because SQLite can otherwise leave deleted text in the file. In WAL mode, also run a truncating checkpoint.
+The ledger event is `user_pseudonymized`. Set `PRAGMA secure_delete = ON` before the transaction and run `VACUUM` after it, because SQLite can otherwise leave deleted text in the file. In WAL mode, also run a truncating checkpoint.
+
+The name may also appear in text that people wrote. The tool MUST search for it and show the matches. Each author can replace the name in their own rows, including rows in append-only tables. This is **redaction**. Event: `redacted`. It is not a triggering change, and it is allowed even where a statement could not otherwise be edited. Nobody can redact another user's text, so ask the author.
 
 The user's id, work and public keys stay. The tool MUST tell the user that:
 
+- the name remains in any matches that were not redacted, and list them;
 - older copies and backups of the file still have the name;
 - a public key used elsewhere could still identify them;
 - people who know the project might still work out who they are.
@@ -143,4 +169,21 @@ WHERE u.role = 'owner' AND u.kind = 'agent' AND f.agents_can_own = 0;
 
 SELECT d.id FROM user_discipline d JOIN holder h ON h.id = d.holder_id
 WHERE h.kind <> 'discipline';
+
+-- Beliefs recorded for another user.
+SELECT b.id FROM belief b JOIN holder h ON h.id = b.holder_id
+WHERE h.kind = 'user' AND h.user_id <> b.created_by;
+
+-- Parts of a decision entered by someone other than its author.
+SELECT x.id FROM decision d JOIN (
+  SELECT id, decision_id, created_by FROM decision_option
+  UNION ALL SELECT id, decision_id, created_by FROM influence
+  UNION ALL SELECT id, decision_id, created_by FROM compromise
+) x ON x.decision_id = d.id
+WHERE x.created_by <> d.created_by;
+
+-- Smaller decisions entered by someone else, other than replacements.
+SELECT c.id FROM decision c JOIN decision p ON p.id = c.parent_id
+LEFT JOIN decision r ON r.id = c.replaces_id
+WHERE c.created_by <> p.created_by AND r.parent_id IS NOT c.parent_id;
 ```

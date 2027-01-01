@@ -29,7 +29,7 @@ Status: **draft**. Structure is defined by [schema.sql](schema.sql). This docume
 | --- | --- | --- |
 | `dave_file` | Facts about the file, and its rules for AI agents | |
 | `dave_user` | Everyone who takes part; see [users.md](users.md) | User |
-| `identity_link`, `user_key`, `user_discipline` | A user's outside accounts, public keys and disciplines | |
+| `user_past_name`, `identity_link`, `user_key`, `user_discipline` | A user's past names, outside accounts, public keys and disciplines | |
 | `owner_handover` | Offers to hand over ownership | Owner |
 | `situation` | Scope; a file can have several | Situation |
 | `holder` | Whoever holds a belief: a user, a person who is not a user, or a discipline | Discipline |
@@ -37,10 +37,11 @@ Status: **draft**. Structure is defined by [schema.sql](schema.sql). This docume
 | `statement_conflict` | Pairs of statements that cannot both be true | |
 | `validation` | Every check of a statement | Validation |
 | `belief` | One holder's belief in one statement | Belief |
-| `decision` | Decisions; `parent_id` is the larger decision this is part of | Decision |
+| `decision` | Decisions; `parent_id` is the larger decision this is part of, and `replaces_id` the one it [replaces](users.md#replacing-a-decision) | Decision |
 | `decision_option` | The options for each decision | |
 | `influence` | What affected a decision, and how | Influence |
 | `compromise` | What was given up, why, and optionally who it affects | Compromise |
+| `comment` | Remarks about other rows | Comment |
 | `change_event` | History of triggering changes | |
 | `review_flag` | Decisions needing another look | Review flag |
 | `ledger_entry`, `row_seal` | The record of every change, used to reveal tampering; see [ledger.md](ledger.md) | Ledger |
@@ -50,11 +51,11 @@ Status: **draft**. Structure is defined by [schema.sql](schema.sql). This docume
 
 - Following `parent_id` MUST NOT lead back to the starting decision.
 - Influences MAY form loops and MAY cross situations.
-- `validation` and `change_event` are append-only. To correct one, add another. The only exception is [redaction](users.md#removing-a-name).
+- `validation` and `change_event` are append-only. To correct one, add another. The only exception is [redaction](users.md#removing-a-name) by the user who entered it.
 - Every change MUST be recorded in the ledger, in the same transaction.
 - Only change what [users.md](users.md#who-can-change-what) allows.
 - Withdraw a belief by setting `withdrawn_at`. Do not delete a belief that an influence uses.
-- To delete a decision, first delete its options, influences, compromises and flags, and delete or move its smaller decisions.
+- To delete a decision, first delete its options, influences, compromises and flags, and delete or move its smaller decisions. If you are not allowed to change one of those rows, abandon the decision instead.
 
 ## Derived values
 
@@ -83,7 +84,7 @@ A **point of view** is a situation plus one `holder`. It contains the active bel
 | Belief withdrawn | `belief_withdrawn` | `belief` | NULL |
 | Belief restored | `belief_restored` | `belief` | NULL |
 | Decision's chosen option changed while it stays decided | `choice_changed` | `decision` | The option ids |
-| Decision `status` changed | `status_changed` | `decision` | The statuses |
+| Decision `status` changed, or a replacement added that is already decided | `status_changed` | `decision` | The statuses; `open` is the old one for an added replacement |
 
 Correcting a statement's spelling still counts as an edit, because a tool cannot tell whether the meaning changed.
 
@@ -92,9 +93,9 @@ Correcting a statement's spelling still counts as an edit, because a tool cannot
 1. Start with the decisions **directly** affected:
    - For a statement: every decision influenced by any belief in it.
    - For a belief: every decision influenced by it.
-   - For a decision: its parent, its smaller decisions, and every decision it influences.
-2. From each affected decision, add its parent and every decision it influences. Repeat until nothing new is found.
-3. Remove abandoned decisions, and the decision that is itself the subject of the change. Continue *through* them in step 2.
+   - For a decision: its parent, its smaller decisions, and every decision it influences. Include the same for every decision it replaces, directly or through other replacements.
+2. From each affected decision, add its parent, every decision it influences, and the decision it replaces. Repeat until nothing new is found.
+3. Remove abandoned decisions, decisions that have been replaced, and the decision that is itself the subject of the change. Continue *through* them in step 2.
 
 Smaller decisions are included only in step 1, when a decision itself changes. A flag alone does not travel down the tree, because the larger decision has not changed yet.
 
@@ -108,20 +109,24 @@ ev AS (
   SELECT subject_type AS t, subject_id AS s
   FROM change_event WHERE id = :event_id
 ),
+subject (id) AS (
+  SELECT s FROM ev WHERE t = 'decision'
+  UNION
+  SELECT d.replaces_id FROM subject JOIN decision d ON d.id = subject.id
+    WHERE d.replaces_id IS NOT NULL
+),
 direct (id) AS (
   SELECT i.decision_id FROM ev
     JOIN belief b ON (ev.t = 'statement' AND b.statement_id = ev.s)
                   OR (ev.t = 'belief' AND b.id = ev.s)
     JOIN influence i ON i.belief_id = b.id
   UNION
-  SELECT d.parent_id FROM ev JOIN decision d ON d.id = ev.s
-    WHERE ev.t = 'decision' AND d.parent_id IS NOT NULL
+  SELECT d.parent_id FROM subject s JOIN decision d ON d.id = s.id
+    WHERE d.parent_id IS NOT NULL
   UNION
-  SELECT d.id FROM ev JOIN decision d ON d.parent_id = ev.s
-    WHERE ev.t = 'decision'
+  SELECT d.id FROM subject s JOIN decision d ON d.parent_id = s.id
   UNION
-  SELECT i.decision_id FROM ev JOIN influence i ON i.source_decision_id = ev.s
-    WHERE ev.t = 'decision'
+  SELECT i.decision_id FROM subject s JOIN influence i ON i.source_decision_id = s.id
 ),
 affected (id) AS (
   SELECT id FROM direct
@@ -132,17 +137,22 @@ affected (id) AS (
     UNION ALL
     SELECT source_decision_id, decision_id
       FROM influence WHERE source_decision_id IS NOT NULL
+    UNION ALL
+    SELECT id, replaces_id
+      FROM decision WHERE replaces_id IS NOT NULL
   ) n ON n.from_id = a.id
 )
 SELECT d.id AS decision_id, d.id IN (SELECT id FROM direct) AS is_direct
 FROM affected a JOIN decision d ON d.id = a.id
 WHERE d.status <> 'abandoned'
+  AND NOT EXISTS (SELECT 1 FROM decision r
+                  WHERE r.replaces_id = d.id AND r.status = 'decided')
   AND NOT EXISTS (SELECT 1 FROM ev WHERE t = 'decision' AND s = d.id);
 ```
 
 ### Resolving a flag
 
-A user who [is allowed to](users.md#who-can-change-what) sets `resolution`, `resolved_by` and `resolved_at`. Use `still_holds` if the decision stands, or `decision_changed` if it was changed. Changing the decision is itself a triggering change.
+A user who [is allowed to](users.md#who-can-change-what) sets `resolution`, `resolved_by` and `resolved_at`. Use `still_holds` if the decision stands, or `decision_changed` if it was changed or replaced. Changing the decision is itself a triggering change.
 
 ## Checking a file
 

@@ -38,8 +38,18 @@ The key terms are the level-2 headings in [definitions.md](../docs/definitions.m
 - Before any change, a tool MUST know which user is making it. How people sign in is up to the tool.
 - When creating a file, a tool MUST ask the creator to choose each `agents_can_*` rule, and MUST explain it in plain language.
 - It MUST be possible to see who entered any item, who holds a belief, and whether each is a human or an AI agent.
+- A tool MUST let users comment on other people's content, and MUST NOT let them edit it.
 - A tool MUST NOT let an AI agent act under a human's user id.
 - Tools MUST tell users that roles are rules for tools, and do not stop someone from opening or editing the file directly.
+
+## Working at the same time
+
+The tool maker decides how to handle several people using a file at once. Allowing one user at a time is acceptable, and so is allowing simultaneous edits. Either way:
+
+- A tool MUST NOT lose or silently overwrite anyone's data.
+- If two changes conflict, the tool MUST keep both until a user who is allowed to has chosen.
+- If a tool combines separate copies of a file, it MUST keep the originals until the user confirms the result.
+- A tool MUST tell users how it handles this, including whether it is safe to put the file in a shared or synced folder.
 
 ## Tampering
 

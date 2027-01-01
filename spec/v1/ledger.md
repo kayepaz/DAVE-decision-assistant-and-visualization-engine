@@ -43,7 +43,7 @@ Every insert, update and delete in any table, except `ledger_entry` and `row_sea
 
 - Entries are never changed or deleted.
 - When an entry changes a user's `kind`, `role`, `status`, `responsible_user_id` or `agent_model`, or an `agents_can_*` rule, `details` MUST have each changed column with its old and new values, such as `{"role":["viewer","contributor"]}`. For an insert, the old value is null.
-- `details` MUST NOT contain names, email addresses, identity links or free text, because it can never be removed. A change of display name is recorded, but not the old name.
+- `details` MUST NOT contain names, email addresses, identity links or free text, because it can never be removed. A change of display name is recorded, but the names themselves are only in `dave_user` and `user_past_name`.
 
 The first entry creates the file. It has `seq` 1, `table_name` `dave_file`, event `file_created`, and `{"file_id":"..."}` in `details` with the agent rules. It is followed by the first owner's `dave_user` row, then their `user_key` row if they sign. All belong to the owner.
 
@@ -68,7 +68,7 @@ Build a JSON object with these columns of the entry: `seq`, `user_id`, `recorded
 ## Signatures
 
 - The algorithm is Ed25519 (RFC 8032). The signed message is the ASCII text `DAVE-LEDGER:` followed by `entry_hash`.
-- `user_key` holds public keys. Private keys MUST stay outside the file. Use a new key for each file, so that keys do not link a person's files together.
+- `user_key` holds public keys. Each is also in the `details` of its `key_added` entry, which is what verification uses, so entries by a removed user can still be checked. Private keys MUST stay outside the file. Use a new key for each file, so that keys do not link a person's files together.
 - An entry MUST be signed with a key of the same `user_id`.
 - A user's first active key is added by an entry signed with that new key. Later keys are added by entries signed with a key that is already active.
 - Once a user has an active key, all of their entries MUST be signed.
@@ -88,7 +88,7 @@ It names the latest entry when it was made. Keep it outside the file, such as in
 ## Verifying a file
 
 1. `seq` runs from 1 without gaps. Each `prev_hash` matches the entry before, and each `entry_hash` is correct.
-2. Each signature is valid, and the key rules above hold at every entry.
+2. Each signature is valid, and the key rules above hold at every entry. Each `user_id` is in `dave_user` or was deleted by an entry with the event `user_removed`.
 3. For each row in every table except `ledger_entry` and `row_seal`, there is one `row_seal`. Its `seq` is the latest entry for that row, and the recalculated hash equals that entry's `row_hash`.
 4. Every `row_seal` has a row. The latest entry for every other row in the ledger is a `delete`.
 5. `file_id` and `previous_file_id` match the latest `file_created` or `successor_started` entry.
@@ -109,6 +109,9 @@ Add `matches checkpoint <seq>` if check 6 was done and passed.
 
 After a migration, hashes cover the rows in their new form. The person who migrated the file vouches for that step, so keep the original copy.
 
-## Several copies
+## Several copies and simultaneous changes
 
-Version 1 has no way to merge two copies of a file that were changed separately. Their ledgers share entries up to the point where they split, which shows that it happened. Tools that let several people work at once MUST make sure that entries are written one after another.
+How several people work at once is up to the tool, as long as [no data is lost](../tool-requirements.md#working-at-the-same-time). These rules keep the ledger correct:
+
+- Entries are written one after another. Immediately before writing, inside the transaction, check that the newest `seq` and `entry_hash` are the ones you last read. If not, read the changes first.
+- Two copies that were changed separately share entries up to the point where they split. To combine them, keep one ledger and add the other copy's changes to it as new entries, each belonging to the user who made the change. Users with keys sign their own. Never splice entries from one ledger into another.

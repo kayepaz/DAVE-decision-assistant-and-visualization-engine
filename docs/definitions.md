@@ -102,7 +102,7 @@ A flag never changes a decision. A user reviews it, then records whether the dec
 
 **Quick definition:** A person or AI agent who takes part in a DAVE file and is credited for what they add.
 
-Each user has a permanent id in the file. A user who has contributed can become inactive but is never removed, so their work stays attributed. They can ask for their name to be replaced with a pseudonym.
+Each user has a permanent id in the file. A user who has contributed can become inactive but is never removed, so their work stays attributed. A user who has not contributed can be removed. They can ask for their name to be replaced with a pseudonym.
 
 Someone who is not a user can still hold a belief. A user records it for them, and DAVE keeps both who believes it and who entered it.
 
@@ -112,15 +112,25 @@ Someone who is not a user can still hold a belief. A user records it for them, a
 
 **Quick definition:** The one user who is responsible for a DAVE file and invites others to it.
 
-A file always has exactly one owner. Ownership can be handed to another user, who must accept it.
+A file always has exactly one owner. Ownership can be handed to another user, who must accept it. Owning the file does not allow someone to change other people's work.
 
 *Example: the town's project manager hands the file to their replacement.*
 
 ## Contributor
 
-**Quick definition:** A user who can add to a DAVE file.
+**Quick definition:** A user who can add to a DAVE file and comment on other people's work.
+
+A contributor can change only what they entered themselves.
 
 *Example: an accountant who adds a belief about building costs.*
+
+## Comment
+
+**Quick definition:** A remark by one user about something in a DAVE file, which leaves the original unchanged.
+
+Only the person who entered something can change it. Everyone else comments, or adds a belief of their own.
+
+*Example: the accountant comments that the foundation decision should wait for a survey.*
 
 ## Viewer
 

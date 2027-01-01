@@ -52,7 +52,15 @@ CREATE TABLE identity_link (
   UNIQUE (user_id, method, provider, subject)
 ) STRICT;
 
--- Public keys only. Rows are never deleted.
+-- Names a user had before. Deleted if the user asks for their name to be removed.
+CREATE TABLE user_past_name (
+  id           TEXT PRIMARY KEY NOT NULL,
+  user_id      TEXT NOT NULL REFERENCES dave_user (id),
+  display_name TEXT NOT NULL,
+  replaced_at  TEXT NOT NULL
+) STRICT;
+
+-- Public keys only. Rows are deleted only when their user is removed.
 CREATE TABLE user_key (
   id         TEXT PRIMARY KEY NOT NULL,
   user_id    TEXT NOT NULL REFERENCES dave_user (id),
@@ -168,27 +176,29 @@ CREATE TABLE decision (
   id               TEXT PRIMARY KEY NOT NULL,
   situation_id     TEXT NOT NULL REFERENCES situation (id),
   parent_id        TEXT,
+  replaces_id      TEXT REFERENCES decision (id) DEFERRABLE INITIALLY DEFERRED,
   title            TEXT NOT NULL,
   question         TEXT NOT NULL DEFAULT '',
   status           TEXT NOT NULL DEFAULT 'open'
                    CHECK (status IN ('open', 'decided', 'abandoned')),
   chosen_option_id TEXT,
   rationale        TEXT NOT NULL DEFAULT '',
-  decided_by       TEXT REFERENCES dave_user (id),
   decided_at       TEXT,
   created_by       TEXT NOT NULL REFERENCES dave_user (id),
   created_at       TEXT NOT NULL,
   updated_at       TEXT NOT NULL,
   UNIQUE (id, situation_id),
   CHECK (parent_id IS NULL OR parent_id <> id),
+  CHECK (replaces_id IS NULL OR replaces_id <> id),
   CHECK ((status = 'decided') = (chosen_option_id IS NOT NULL)),
   CHECK ((status = 'decided') = (decided_at IS NOT NULL)),
-  CHECK ((status = 'decided') = (decided_by IS NOT NULL)),
   FOREIGN KEY (parent_id, situation_id)
     REFERENCES decision (id, situation_id) DEFERRABLE INITIALLY DEFERRED,
   FOREIGN KEY (chosen_option_id, id)
     REFERENCES decision_option (id, decision_id) DEFERRABLE INITIALLY DEFERRED
 ) STRICT;
+
+CREATE UNIQUE INDEX one_replacement ON decision (replaces_id) WHERE status <> 'abandoned';
 
 CREATE TABLE decision_option (
   id          TEXT PRIMARY KEY NOT NULL,
@@ -228,6 +238,20 @@ CREATE TABLE compromise (
   created_by  TEXT NOT NULL REFERENCES dave_user (id),
   created_at  TEXT NOT NULL,
   updated_at  TEXT NOT NULL
+) STRICT;
+
+-- A comment on any content row, including another comment.
+CREATE TABLE comment (
+  id            TEXT PRIMARY KEY NOT NULL,
+  subject_table TEXT NOT NULL CHECK (subject_table IN (
+                  'situation', 'holder', 'statement', 'statement_conflict',
+                  'validation', 'belief', 'decision', 'decision_option',
+                  'influence', 'compromise', 'review_flag', 'comment')),
+  subject_id    TEXT NOT NULL,
+  body          TEXT NOT NULL,
+  created_by    TEXT NOT NULL REFERENCES dave_user (id),
+  created_at    TEXT NOT NULL,
+  updated_at    TEXT NOT NULL
 ) STRICT;
 
 -- Append-only history of the changes that raise review flags.
@@ -273,10 +297,11 @@ CREATE TABLE carryover (
   PRIMARY KEY (from_version, table_name, row_id)
 ) STRICT;
 
--- Append-only record of every change. See ledger.md.
+-- Append-only record of every change. See ledger.md. user_id and key_id are not
+-- foreign keys, so the record outlives a user who is removed.
 CREATE TABLE ledger_entry (
   seq         INTEGER PRIMARY KEY CHECK (seq >= 1),
-  user_id     TEXT NOT NULL REFERENCES dave_user (id) DEFERRABLE INITIALLY DEFERRED,
+  user_id     TEXT NOT NULL,
   recorded_at TEXT NOT NULL,
   tool        TEXT NOT NULL,
   action      TEXT NOT NULL CHECK (action IN ('insert', 'update', 'delete')),
@@ -287,7 +312,7 @@ CREATE TABLE ledger_entry (
   details     TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(details)),
   prev_hash   TEXT NOT NULL,
   entry_hash  TEXT NOT NULL UNIQUE,
-  key_id      TEXT REFERENCES user_key (id) DEFERRABLE INITIALLY DEFERRED,
+  key_id      TEXT,
   signature   TEXT,
   CHECK ((action = 'delete') = (row_hash IS NULL)),
   CHECK ((key_id IS NULL) = (signature IS NULL))
@@ -311,5 +336,6 @@ CREATE INDEX option_by_decision ON decision_option (decision_id);
 CREATE INDEX influence_by_belief ON influence (belief_id);
 CREATE INDEX influence_by_source ON influence (source_decision_id);
 CREATE INDEX compromise_by_decision ON compromise (decision_id);
+CREATE INDEX comment_by_subject ON comment (subject_table, subject_id);
 CREATE INDEX ledger_by_row ON ledger_entry (table_name, row_id, seq);
 CREATE INDEX flag_by_event ON review_flag (change_event_id);

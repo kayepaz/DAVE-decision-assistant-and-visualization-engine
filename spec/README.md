@@ -22,7 +22,7 @@ Read in this order:
 - If the specification is unclear, contradictory or missing something, [open an issue](../../../issues) here. Do not invent a rule that affects what is stored in the file.
 - Read [Permissions and the DAVE name](../PERMISSIONS.md) for credit and naming.
 
-Not defined yet: proving that a user id belongs to a real person, and merging copies of a file that were changed separately. How people sign in, how invitations are sent and how the interface looks are for each tool to decide, within the [tool requirements](tool-requirements.md).
+Not defined yet: proving that a user id belongs to a real person. How people sign in, how invitations are sent, how several people work at once and how the interface looks are for each tool to decide, within the [tool requirements](tool-requirements.md).
 
 ## Conventions
 
