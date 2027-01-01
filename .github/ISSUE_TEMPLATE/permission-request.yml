@@ -1,0 +1,23 @@
+name: Ask for permission
+description: Ask about a commercial use that the permissions page does not already allow.
+title: "[Permission] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [Permissions and the DAVE name](../blob/main/PERMISSIONS.md) first. Your use may already be allowed.
+
+        **Everything you enter here is public.** Leave out confidential details and personal contact details.
+  - type: input
+    id: who
+    attributes:
+      label: Who is asking?
+      description: A person or organization.
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What do you want to do?
+    validations:
+      required: true

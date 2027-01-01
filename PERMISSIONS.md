@@ -10,9 +10,9 @@ This page adds to it. The extra permissions below come from Kaye Pasenau and are
 | --- | --- |
 | A charity plans a project with DAVE | Yes |
 | A consultant charges for time spent using a DAVE tool | Yes |
-| A company sells an app that opens DAVE files | Yes, if it credits the DAVE project |
-| Someone publishes a changed version for non-commercial use | Yes, with credit, a note of what changed and a different name |
-| A business uses the specification to build a tool for its own work | Ask first |
+| A company sells an app that opens DAVE files | Yes, with credit |
+| A business uses the specification to build a tool for its own work | Yes, with credit |
+| Someone publishes a changed version for non-commercial use | Yes, with credit, a note of what changed and its own name that includes DAVE |
 | Any other commercial use | Ask first |
 
 ## Extra permissions
@@ -23,17 +23,23 @@ You may use and adapt the specification to make an app that reads or writes DAVE
 
 This does not let you sell the specification itself.
 
+### Tools inside a business
+
+A business may use and adapt the specification to build and run tools for its own work. In return, it must [credit the DAVE project](#how-to-give-credit) in the tool.
+
 ### Paid work using a DAVE tool
 
 You may charge for your time when you use a DAVE tool in your work, such as running decision sessions for clients. You may give those clients their DAVE files and any reports you make from them.
 
 This does not let you sell the tool. Each tool has its own license, which you must also follow.
 
+## Tell us you use DAVE
+
+If you sell an app that opens DAVE files, or use the specification inside a business, please [let the project know](../../issues/new?template=use-notice.yml). This is a courtesy, and your permission does not depend on it. Notices are public, so leave out anything confidential.
+
 ## When to ask first
 
-If a business wants to use the specification to build a tool for its own work, or you have another commercial use that is not listed here, [open an issue](../../issues) that describes it. Permission counts only when Kaye Pasenau gives it in writing.
-
-If you are not sure whether your use is commercial, ask.
+For a commercial use that is not listed here, [ask for permission](../../issues/new?template=permission-request.yml). Permission counts only when Kaye Pasenau gives it in writing. If you are not sure whether your use is covered, ask.
 
 ## How to give credit
 
@@ -46,7 +52,7 @@ Link "DAVE" to this repository and "CC BY-NC 4.0" to <https://creativecommons.or
 ## The DAVE name
 
 - Only the specification that Kaye Pasenau publishes here is called plain "DAVE".
-- Give a changed version its own name. A name that adds to DAVE, such as "DAVE Plus", is fine.
+- A changed version must not be called plain "DAVE". Give it a name that includes DAVE and adds to it, such as "DAVE Plus".
 - You may say truthfully that a tool works with DAVE files.
 - Do not suggest that Kaye Pasenau or the DAVE project endorses your version or tool unless that is true.
 

@@ -69,6 +69,8 @@ This is the DAVE specification: the shared rules for building tools that read an
 
 Copyright © 2027 Kaye Pasenau ([@kayepaz](https://github.com/kayepaz)).
 
-You may use, share and adapt this specification for non-commercial purposes, with credit, under the [Creative Commons Attribution-NonCommercial 4.0 International license](LICENSE) (CC BY-NC 4.0). Some commercial uses are also allowed, including selling an app that opens DAVE files if it credits the project. Others need permission. A changed version needs its own name. [Permissions and the DAVE name](PERMISSIONS.md) has the details.
+You may use, share and adapt this specification for non-commercial purposes, with credit, under the [Creative Commons Attribution-NonCommercial 4.0 International license](LICENSE) (CC BY-NC 4.0). Businesses may also build DAVE tools for their own work, and sell apps that open DAVE files, if they credit the project. Other commercial uses may need permission. A changed version needs its own name that includes DAVE, such as "DAVE Plus". [Permissions and the DAVE name](PERMISSIONS.md) has the details.
+
+If you use DAVE in a product or a business, please [let us know](../../issues/new?template=use-notice.yml).
 
 The decisions you record in a DAVE file are yours. This license makes no claim on them.
