@@ -1,6 +1,6 @@
 # DAVE file format, version 1
 
-Status: **draft**. Structure is defined by [schema.sql](schema.sql). This document adds the rules SQL cannot express. Terms are defined in [definitions.md](../../docs/definitions.md).
+Status: **draft**. Structure is defined by [schema.sql](schema.sql). This document, [users.md](users.md) and [ledger.md](ledger.md) add the rules SQL cannot express. Terms are defined in [definitions.md](../../docs/definitions.md).
 
 ## Container
 
@@ -20,15 +20,19 @@ Status: **draft**. Structure is defined by [schema.sql](schema.sql). This docume
 - `created_at` never changes. `updated_at` changes with any edit to its row.
 - Text is plain text. An empty string means "not given".
 - `confidence` is 0 to 100. NULL means "not stated", which is not 0.
-- `dave_file` has exactly one row. `created_by_tool` and `updated_by_tool` are a tool name and version, such as `example-tool/1.2.0`. Update the row with every write session.
+- `dave_file` has exactly one row. `file_id` is the permanent id of this file. `previous_file_id` is set only in a [successor file](users.md#when-the-owner-is-gone).
+- `created_by` is the user who entered the row. It never changes.
 
 ## Tables
 
 | Table | Holds | Term |
 | --- | --- | --- |
-| `dave_file` | Facts about the file itself | |
+| `dave_file` | Facts about the file, and its rules for AI agents | |
+| `dave_user` | Everyone who takes part; see [users.md](users.md) | User |
+| `identity_link`, `user_key`, `user_discipline` | A user's outside accounts, public keys and disciplines | |
+| `owner_handover` | Offers to hand over ownership | Owner |
 | `situation` | Scope; a file can have several | Situation |
-| `holder` | People and disciplines | Discipline |
+| `holder` | Whoever holds a belief: a user, a person who is not a user, or a discipline | Discipline |
 | `statement` | Claims, and whether and how they can be validated | Statement |
 | `statement_conflict` | Pairs of statements that cannot both be true | |
 | `validation` | Every check of a statement | Validation |
@@ -39,13 +43,16 @@ Status: **draft**. Structure is defined by [schema.sql](schema.sql). This docume
 | `compromise` | What was given up, why, and optionally who it affects | Compromise |
 | `change_event` | History of triggering changes | |
 | `review_flag` | Decisions needing another look | Review flag |
+| `ledger_entry`, `row_seal` | The record of every change, used to reveal tampering; see [ledger.md](ledger.md) | Ledger |
 | `carryover` | Data kept for other versions; see [versioning.md](../versioning.md) | |
 
 ## Rules beyond the schema
 
 - Following `parent_id` MUST NOT lead back to the starting decision.
 - Influences MAY form loops and MAY cross situations.
-- `validation` and `change_event` are append-only. To correct one, add another.
+- `validation` and `change_event` are append-only. To correct one, add another. The only exception is [redaction](users.md#removing-a-name).
+- Every change MUST be recorded in the ledger, in the same transaction.
+- Only change what [users.md](users.md#who-can-change-what) allows.
 - Withdraw a belief by setting `withdrawn_at`. Do not delete a belief that an influence uses.
 - To delete a decision, first delete its options, influences, compromises and flags, and delete or move its smaller decisions.
 
@@ -62,7 +69,7 @@ An active belief (`withdrawn_at` is NULL) is:
 - an **assumption** if its statement is `unvalidated` and a decision that is not abandoned has it as an influence;
 - otherwise only a **belief**.
 
-A **point of view** is a situation plus one `holder`. It contains the active beliefs of that holder whose statements belong to the situation. A person's point of view does not include the beliefs of their discipline, or the reverse.
+A **point of view** is a situation plus one `holder`. It contains the active beliefs of that holder whose statements belong to the situation. A user's or person's point of view does not include the beliefs of their discipline, or the reverse. If several users recorded beliefs for the same holder and statement, show them all, with who entered each.
 
 ## Flagging changes
 
@@ -91,7 +98,7 @@ Correcting a statement's spelling still counts as an edit, because a tool cannot
 
 Smaller decisions are included only in step 1, when a decision itself changes. A flag alone does not travel down the tree, because the larger decision has not changed yet.
 
-In one transaction, a tool MUST save the change, insert one `change_event`, and insert one `review_flag` for each affected decision. `is_direct` is 1 for decisions found in step 1.
+The rows this creates are attributed to the user who made the change. In one transaction, a tool MUST save the change, insert one `change_event`, and insert one `review_flag` for each affected decision. `is_direct` is 1 for decisions found in step 1.
 
 This query returns the result for the event `:event_id`:
 
@@ -135,11 +142,11 @@ WHERE d.status <> 'abandoned'
 
 ### Resolving a flag
 
-A person sets `resolution`, `resolved_at` and, if known, `resolved_by`. Use `still_holds` if the decision stands, or `decision_changed` if it was changed. Changing the decision is itself a triggering change.
+A user who [is allowed to](users.md#who-can-change-what) sets `resolution`, `resolved_by` and `resolved_at`. Use `still_holds` if the decision stands, or `decision_changed` if it was changed. Changing the decision is itself a triggering change.
 
 ## Checking a file
 
-A valid file passes the checks in [versioning.md](../versioning.md#opening-a-file), returns `ok` from `PRAGMA integrity_check`, and returns no rows from `PRAGMA foreign_key_check` or from this query for loops in the tree:
+A valid file passes the checks in [users.md](users.md#checking-users) and [ledger.md](ledger.md#verifying-a-file), passes the checks in [versioning.md](../versioning.md#opening-a-file), returns `ok` from `PRAGMA integrity_check`, and returns no rows from `PRAGMA foreign_key_check` or from this query for loops in the tree:
 
 ```sql
 WITH RECURSIVE up (start_id, id) AS (

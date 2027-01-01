@@ -5,3 +5,5 @@ File format versions are whole numbers. See the [versioning rules](spec/versioni
 ## Version 1 (draft)
 
 - First draft of the definitions, file format and tool requirements.
+- Added users: one owner at a time, contributors, viewers and AI agents, with every item attributed to a user.
+- Added the ledger, which can reveal tampering.

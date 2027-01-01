@@ -13,6 +13,7 @@ DAVE should let you:
 - **Track validation:** whether each influence can be validated, and whether it has been.
 - **Record the compromises** made to reach each decision.
 - **See what a change affects.** When a fact or assumption changes, DAVE flags every decision in the tree that may need another look.
+- **Know who contributed what,** whether they are a person or an AI agent.
 - **See the situation from different points of view,** such as an engineer's, an accountant's or a neighbour's.
 
 DAVE does not make decisions for you, and a flag does not mean a decision was wrong. It means something the decision relied on has changed.
@@ -48,6 +49,8 @@ Precise definitions matter in DAVE. These are the most important ones:
 DAVE keeps its data in `.DAVE` files. Each one is an ordinary SQLite database, so your decisions are never locked inside one tool.
 
 - **Files are not encrypted.** Anyone who has the file can read everything in it. Store and share it with that in mind.
+- **Files can reveal tampering.** Every change is recorded with who made it. Digital signatures and checkpoints kept elsewhere make this much stronger.
+- **Files never hold passwords.** Signing in is up to each tool.
 - **Files are strictly versioned.** Every file says exactly which version of the format it uses.
 - **Files can move both ways between versions.** Each new version comes with instructions for upgrading and for downgrading.
 

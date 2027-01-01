@@ -9,9 +9,9 @@ Read in this order:
 3. [Tool requirements](tool-requirements.md): behaviour required of any DAVE tool.
 4. Format versions:
 
-| Format version | Status | Specification | Schema | Example data |
-| --- | --- | --- | --- | --- |
-| 1 | Draft | [file-format.md](v1/file-format.md) | [schema.sql](v1/schema.sql) | [example.sql](v1/example.sql) |
+| Format version | Status | Specification | Users | Ledger | Schema | Example data |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Draft | [file-format.md](v1/file-format.md) | [users.md](v1/users.md) | [ledger.md](v1/ledger.md) | [schema.sql](v1/schema.sql) | [example.sql](v1/example.sql) |
 
 ## Conventions
 

@@ -22,7 +22,7 @@ The key terms are the level-2 headings in [definitions.md](../docs/definitions.m
 
 ## Points of view
 
-- The user MUST be able to view a situation from the point of view of any holder (a person or discipline) who has beliefs in it, and to return to the view of everyone's beliefs.
+- The user MUST be able to view a situation from the point of view of any holder (a user, another person or a discipline) who has beliefs in it, and to return to the view of everyone's beliefs.
 - From a point of view, the tool shows that holder's active beliefs. Decisions that rely on beliefs outside that point of view MUST stay visible, and the tool SHOULD show that those influences belong to someone else.
 - Changing the point of view MUST NOT write to the file.
 
@@ -30,10 +30,28 @@ The key terms are the level-2 headings in [definitions.md](../docs/definitions.m
 
 - After any triggering change, the tool MUST raise review flags as the format version defines, in the same transaction as the change.
 - It MUST show the user which decisions were flagged and why.
-- It MUST NOT change or reopen a decision because of a flag. Only a person resolves a flag.
+- It MUST NOT change or reopen a decision because of a flag. Only a user who is allowed to can resolve a flag.
 - It SHOULD offer a preview of which decisions a change would flag before the change is saved.
 
+## Users
+
+- Before any change, a tool MUST know which user is making it. How people sign in is up to the tool.
+- When creating a file, a tool MUST ask the creator to choose each `agents_can_*` rule, and MUST explain it in plain language.
+- It MUST be possible to see who entered any item, who holds a belief, and whether each is a human or an AI agent.
+- A tool MUST NOT let an AI agent act under a human's user id.
+- Tools MUST tell users that roles are rules for tools, and do not stop someone from opening or editing the file directly.
+
+## Tampering
+
+- A tool MUST verify the ledger when it opens a file, and MUST tell the user about any problem before allowing changes.
+- It MUST use the result names in the format version, and MUST NOT call a file safe, authentic or tamper-proof.
+- It MUST be able to export a checkpoint and compare a file with one. It SHOULD remind users to keep checkpoints outside the file.
+- It MUST NOT repair a broken ledger silently.
+
 ## Privacy
+
+- Passwords, password hashes, one-time codes, access tokens and private keys MUST NOT be stored in a DAVE file.
+- Before storing an email address or outside account, a tool MUST tell the user that anyone with the file can read it.
 
 - Decision data MUST NOT be encrypted inside the file.
 - Tools MUST tell users that anyone with the file can read it.
