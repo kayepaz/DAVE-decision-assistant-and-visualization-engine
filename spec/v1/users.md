@@ -22,7 +22,7 @@ These are rules for tools. A DAVE file is not encrypted, so they cannot stop som
 
 Being the owner gives no right to change other people's content.
 
-Only `active` users can make changes, with two exceptions: an `invited` user can accept, and an `inactive` user can ask for their name to be removed.
+Only `active` users can make changes, with two exceptions: an `invited` user can accept, and an `inactive` user can ask for their name to be removed and [redact](#removing-a-name) it from their own text.
 
 ### Agent rules
 
@@ -94,6 +94,7 @@ If a decision's author cannot change it, another user can enter a new decision t
 - A user has **contributed** if they have a ledger entry for any table except `dave_user`, `user_past_name`, `identity_link`, `user_key` and `user_discipline`. Accepting an invitation or editing a profile is not a contribution.
 - A user who has contributed MUST NOT be deleted. They can only become inactive.
 - To remove a user who has not contributed, delete their rows in those tables, in one transaction. The ledger keeps the removed user's id, who removed them and when, but not their name. Never use the id again.
+- If an `owner_handover` names the user, or they are the `responsible_user_id` of an agent, they cannot be deleted. They become inactive instead. Event: `user_left`.
 - The owner cannot leave without handing over first.
 
 ## Handing over ownership
