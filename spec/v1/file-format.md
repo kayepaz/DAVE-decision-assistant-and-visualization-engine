@@ -55,7 +55,8 @@ Status: **draft**. Structure is defined by [schema.sql](schema.sql). This docume
 - Every change MUST be recorded in the ledger, in the same transaction.
 - Only change what [users.md](users.md#who-can-change-what) allows.
 - Withdraw a belief by setting `withdrawn_at`. Do not delete a belief that an influence uses.
-- To delete a decision, first delete its options, influences, compromises and flags, and delete or move its smaller decisions. If you are not allowed to change one of those rows, abandon the decision instead.
+- To delete a decision, first delete its options, influences and compromises, and delete or move its smaller decisions. If you are not allowed to change one of those rows, abandon the decision instead.
+- Never delete a review flag. A decision that has had one, open or cleared, can be abandoned but not deleted.
 
 ## Derived values
 
