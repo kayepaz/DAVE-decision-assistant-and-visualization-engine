@@ -1,0 +1,45 @@
+name: Tell us you use DAVE
+description: Let the project know about a tool, business use or changed version.
+title: "[Use] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. This notice is a courtesy, not a requirement.
+
+        **Everything you enter here is public.** Leave out confidential details, personal contact details and decision data.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: How do you use DAVE?
+      options:
+        - An app or tool that we share or sell
+        - A tool inside a business or organization
+        - A changed version of the specification
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name of the tool, organization or changed version
+      description: A changed version's name must include "DAVE" and add to it, such as "DAVE Plus".
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: What is it for?
+      description: A sentence or two is enough.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Public link
+      description: Optional.
+  - type: input
+    id: version
+    attributes:
+      label: DAVE file format version
+      description: Optional. For example, 1.
