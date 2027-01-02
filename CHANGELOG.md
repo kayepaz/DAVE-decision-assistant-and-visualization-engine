@@ -2,6 +2,12 @@
 
 File format versions are whole numbers. See the [versioning rules](spec/versioning.md).
 
+## Version 2 (draft)
+
+- Added priorities and preferences, so a file can hold each person's point of view: how much each thing matters to them, and what they would choose.
+- Added the join rule. The owner can let anyone who has the file add themselves and their own point of view.
+- Upgrades from version 1, and downgrades to it, lose nothing.
+
 ## Version 1 (draft)
 
 - First draft of the definitions, file format and tool requirements.

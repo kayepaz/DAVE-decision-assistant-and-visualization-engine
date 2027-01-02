@@ -12,11 +12,14 @@ Read in this order:
 | Format version | Status | Specification | Users | Ledger | Schema | Example data |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Draft | [file-format.md](v1/file-format.md) | [users.md](v1/users.md) | [ledger.md](v1/ledger.md) | [schema.sql](v1/schema.sql) | [example.sql](v1/example.sql) |
+| 2 | Draft | [file-format.md](v2/file-format.md) | [users.md](v2/users.md) | [ledger.md](v2/ledger.md) | [schema.sql](v2/schema.sql), [upgrade.sql](v2/upgrade.sql), [downgrade.sql](v2/downgrade.sql) | [example.sql](v2/example.sql) |
+
+Use version 2 for new files.
 
 ## Building a tool
 
 - This repository is the whole specification. Do not rely on rules or definitions from anywhere else.
-- Record the commit of this repository that your tool was built from. Version 1 is a draft, so its schema can change while `user_version` stays 1. Files made from different commits may not be compatible.
+- Record the commit of this repository that your tool was built from. Both versions are drafts, so a schema can change while its `user_version` stays the same. Files made from different commits may not be compatible.
 - Create files by running `schema.sql` unchanged. Embed the quick definitions from [definitions.md](../docs/definitions.md) word for word.
 - Use `example.sql` as a test. Your ledger code is correct if it reports the result and checkpoint given at the top of that file, and can reproduce its hashes.
 - If the specification is unclear, contradictory or missing something, [open an issue](../../../issues) here. Do not invent a rule that affects what is stored in the file.

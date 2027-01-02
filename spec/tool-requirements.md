@@ -8,6 +8,7 @@ The key terms are the level-2 headings in [definitions.md](../docs/definitions.m
 
 - Every time a key term appears in the interface as a DAVE term, it MUST have a small `?` icon beside it. Text typed by users is exempt.
 - The word and the icon MUST both be clickable, and MUST open the same bubble.
+- Where a term is the label of a control that does something else, such as a tab or a button, the icon beside that control opens the bubble instead of the word.
 - The bubble MUST show the term's quick definition, word for word.
 - The bubble MUST have a "more details" link to that term's heading in `definitions.md`.
 - The word and icon MUST be reachable by keyboard and labelled for screen readers.
@@ -22,9 +23,11 @@ The key terms are the level-2 headings in [definitions.md](../docs/definitions.m
 
 ## Points of view
 
-- The user MUST be able to view a situation from the point of view of any holder (a user, another person or a discipline) who has beliefs in it, and to return to the view of everyone's beliefs.
-- From a point of view, the tool shows that holder's active beliefs. Decisions that rely on beliefs outside that point of view MUST stay visible, and the tool SHOULD show that those influences belong to someone else.
+- The user MUST be able to view a situation from the point of view of any holder (a user, another person or a discipline) who has beliefs, priorities or preferences in it, and to return to the view of everyone's beliefs.
+- From a point of view, the tool shows that holder's active beliefs, priorities and preferences. Decisions that rely on beliefs outside that point of view MUST stay visible, and the tool SHOULD show that those influences belong to someone else.
 - Changing the point of view MUST NOT write to the file.
+- A tool SHOULD let a user go through what a decision rests on and record their own beliefs, priorities and preference.
+- A preference MUST be shown as that holder's own, and never as the decision's outcome.
 
 ## Responding to change
 
@@ -36,7 +39,7 @@ The key terms are the level-2 headings in [definitions.md](../docs/definitions.m
 ## Users
 
 - Before any change, a tool MUST know which user is making it. How people sign in is up to the tool.
-- When creating a file, a tool MUST ask the creator to choose each `agents_can_*` rule, and MUST explain it in plain language.
+- When creating a file, a tool MUST ask the creator to choose each `agents_can_*` rule, and `anyone_can_join` where the version has it, and MUST explain them in plain language.
 - It MUST be possible to see who entered any item, who holds a belief, and whether each is a human or an AI agent.
 - A tool MUST let users comment on other people's content and attach their own entries to other people's decisions. It MUST NOT let them edit what someone else entered.
 - It MUST show who attached each entry, and SHOULD tell a decision's author when someone attaches something to it.

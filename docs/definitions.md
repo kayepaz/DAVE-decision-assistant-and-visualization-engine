@@ -38,13 +38,23 @@ A belief is an assumption because of how it is used. If no decision relies on it
 
 ## Point of view
 
-**Quick definition:** The situation seen through one person's or discipline's beliefs.
+**Quick definition:** The situation seen through one person's or discipline's beliefs and priorities.
+
+It can also include the option they would choose in each decision.
 
 An AI agent that is a user can hold beliefs, so it has a point of view too.
 
 Changing the point of view changes which beliefs are shown. It never changes the recorded decisions.
 
 *Example: from the accountant's point of view, the bridge is mainly a question of maintenance cost.*
+
+## Priority
+
+**Quick definition:** How much something matters to one person or discipline when they consider a decision.
+
+People can agree on every fact and still choose differently, because different things matter to them. A priority is about one decision: the same statement can matter a lot in one and not at all in another. It says nothing about whether the statement is true, which is what a [belief](#belief) is for.
+
+*Example: headroom matters a lot to a tall person and not at all to a short one.*
 
 ## Statement
 
